@@ -46,22 +46,25 @@ export const NavBar = (isAuthenticated: NavBarProps) => {
               <NavLink to="/restaurants" className={linkClass}>
                 Restaurants
               </NavLink>
+              <button
+                onClick={handleLogout}
+                className="ml-auto rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+              >
+                Logout
+              </button>
             </>
           ) : (
-            <>
-              <div className="ml-auto flex gap-2">
-                <NavLink to="/login" className={linkClass}>
-                  Log in
-                </NavLink>
-                <NavLink to="/register" className={linkClass}>
-                  Register
-                </NavLink>
-              </div>
-            </>
+            <div className="ml-auto flex gap-2">
+              <NavLink to="/login" className={linkClass}>
+                Log in
+              </NavLink>
+              <NavLink to="/register" className={linkClass}>
+                Register
+              </NavLink>
+            </div>
           )}
         </div>
       </nav>
-      <button onClick={handleLogout}>Logout</button>
     </>
   );
 };

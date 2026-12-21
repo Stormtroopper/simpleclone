@@ -13,10 +13,10 @@ function App() {
   const isAuthenticated=useSelector((state:RootState)=>state.auth.isAuthenticated)
   return (
     <>
-    <NavBar isAuthenticated={isAuthenticated}/>
+    {/* <NavBar isAuthenticated={isAuthenticated}/> */}
     <Router>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home isAuthenticated={isAuthenticated}/>} />
         <Route path="/login" element={<Login isAuthenticated={isAuthenticated} />} />
         <Route path="/register" element={<Register isAuthenticated={isAuthenticated} />} />
         <Route path="/restaurants"element={<ProtectedRoute isAuthenticated={isAuthenticated} >
