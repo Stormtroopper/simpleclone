@@ -16,7 +16,7 @@ PROMPT = (
     "landing page. Reply with only a JSON array of objects with a 'title' "
     "(max 4 words) and a 'text' (max 12 words)."
 )
-@app.get('/')
+@app.get('/features/')
 async def get_features():
     if time.time()- _cache["at"]<TTL:
         return _cache["data"]

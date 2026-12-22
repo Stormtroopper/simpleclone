@@ -1,56 +1,56 @@
 import asyncio
 import json
+import logging
+import os
+
 from aiokafka import AIOKafkaConsumer
-from datetime import datetime
-#KAFKA configuration 
-KAFKA_BOOTSTRAP_SERVERS = 'localhost:9092'
-KAFKA_TOPIC = [
+
+logger = logging.getLogger("uvicorn.error")
+KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
+TOPICS = [
     "reservation.cancelled",
     "reservation.made",
     "user.registered",
     "user.logged_in",
     "user.logged_out",
-    "password.changed"
+    "password.changed",
 ]
-async def handle_event(topic: str, data: dict):
-    """
-    Process incoming events.
-    """
-    print(f"\n[{datetime.now().strftime('%H:%M:%S')}] Received event from topic: {topic}")
-    print(json.dumps(data, indent=2, default=str))
 
-    if topic == "reservation.created":
-        # Example: send confirmation notification
-        user_id = data.get("user_id")
-        print(f"Sending booking confirmation to user {user_id}")
 
+async def handle_event(topic: str, event: dict):
+    user_id = event.get("user_id")
+    if topic == "reservation.made":
+        logger.info("Sending booking confirmation to user %s", user_id)
     elif topic == "reservation.cancelled":
-        user_id = data.get("user_id")
-        print(f"Sending cancellation notice to user {user_id}")
+        logger.info("Sending cancellation notice to user %s", user_id)
+    elif topic == "user.registered":
+        logger.info("Sending welcome email to %s", (event.get("data") or {}).get("email"))
+    else:
+        logger.info("Received %s for user %s", topic, user_id)
 
-    elif topic == "user.created":
-        print(f"Sending welcome email to {data.get('email')}")
-async def start_consumers():
-    consumer=AIOKafkaConsumer(
-        *KAFKA_TOPIC, bootstrap_servers=KAFKA_BOOTSTRAP_SERVERS,
+
+async def consume():
+    consumer = AIOKafkaConsumer(
+        *TOPICS,
+        bootstrap_servers=KAFKA_BOOTSTRAP_SERVERS,
         group_id="notification-service-group",
         auto_offset_reset="earliest",
-        enable_auto_commit=True,
-        value_deserializer=lambda m: json.loads(m.decode("utf-8")), )
-    await consumer.start()
-    print("Kafka consumer started and listening ......", KAFKA_TOPIC)
+    )
     try:
+        await consumer.start()
         async for message in consumer:
-            await handle_event(message.value)
-    except Exception as e:
-        print(f"Error while consuming messages: {e}")
+            try:
+                await handle_event(message.topic, json.loads(message.value))
+            except Exception:
+                logger.exception("Skipping bad message on %s", message.topic)
     finally:
         await consumer.stop()
-        print("Kafka consumer stopped.")
+
+
 async def run_consumer():
     while True:
         try:
-            await start_consumers()
+            await consume()
         except Exception as e:
-            print(f"Error in consumer loop: {e}")
-            await asyncio.sleep(5)  # Wait before retrying
+            logger.warning("Kafka consumer error, retrying in 5s: %r", e)
+        await asyncio.sleep(5)

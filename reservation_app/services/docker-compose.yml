@@ -1,51 +1,86 @@
-version: "3.9"
 services:
   mongodb:
     image: mongo:7
-    ports:
-      - "27017:27017"
     volumes:
       - mongodb_data:/data/db
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
   api-gateway:
-    build: ./services/api-gateway
+    build:
+      context: .
+      dockerfile: api_gateway/Dockerfile
     ports:
-      - "8080:8080"
+      - "8000:8000"
+    environment:
+      USER_SERVICE_URL: http://user-service:8001
+      RESTAURANT_SERVICE_URL: http://restaurant-service:8002
+      BOOKING_SERVICE_URL: http://booking-service:8003
+      NOTIFICATION_SERVICE_URL: http://notification-service:8004
+      FEATURE_SERVICE_URL: http://feature-service:8005
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     depends_on:
       - user-service
-      - reservation-service
+      - restaurant-service
       - booking-service
+      - notification-service
+      - feature-service
   user-service:
-    build: ./services/user-service
-    ports:
-      - "8001:8001"
+    build:
+      context: .
+      dockerfile: user_service/Dockerfile
     environment:
-    - MONGODB_URL=mongodb://mongodb:27017
-    - DATABASE_NAME=users_db
-  reservation-service:
-    build: ./services/reservation-service
-    ports:
-      - "8002:8002"
-    environment:
-    - MONGODB_URL=mongodb://mongodb:27017
-    - DATABASE_NAME=reservations_db
-  booking-service:
-    build: ./services/booking-service
-    ports:
-      - "8003:8003"
-    environment:
-    - MONGODB_URL=mongodb://mongodb:27017
-    - DATABASE_NAME=bookings_db
+      MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017}
+      DATABASE_NAME: users_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
       - mongodb
-  notification-service:
-      build: ./services/notification-service
-      ports:
-        - "8004:8004"
-  feature-service:
-    build: ./feature_service
-    ports:
-      - "8005:8005"
+      - kafka
+  restaurant-service:
+    build:
+      context: .
+      dockerfile: restaurant_service/Dockerfile
     environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017}
+      DATABASE_NAME: restaurants_db
+    depends_on:
+      - mongodb
+  booking-service:
+    build:
+      context: .
+      dockerfile: booking_service/Dockerfile
+    environment:
+      MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017}
+      DATABASE_NAME: bookings_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      USER_SERVICE_URL: http://user-service:8001
+      RESTAURANT_SERVICE_URL: http://restaurant-service:8002
+    depends_on:
+      - mongodb
+      - kafka
+      - user-service
+      - restaurant-service
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification_service/Dockerfile
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      - kafka
+  feature-service:
+    build:
+      context: .
+      dockerfile: feature_service/Dockerfile
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
 volumes:
   mongodb_data:

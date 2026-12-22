@@ -1,11 +1,17 @@
+import asyncio
+
 from fastapi import APIRouter
 from sse_starlette.sse import EventSourceResponse
-import asyncio
-router=APIRouter()
+
+router = APIRouter()
+
+
 @router.get("/events/{user_id}")
-async def stream():
+async def stream(user_id: str):
+    # keep-alive only for now; Kafka events are not forwarded to the browser yet
     async def event_generator():
         while True:
-            yield{"event":"ping","data":"keep alive"}
+            yield {"event": "ping", "data": "keep alive"}
             await asyncio.sleep(15)
+
     return EventSourceResponse(event_generator())
