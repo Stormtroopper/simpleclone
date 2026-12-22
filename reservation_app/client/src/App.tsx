@@ -8,7 +8,6 @@ import RestaurantCard from './components/restaurants/RestaurantCard'
 import { RestaurantList } from './components/restaurants/RestaurantList'
 import { Register } from './pages/Register'
 import NotFound from './pages/NotFound'
-import { NavBar } from './components/ui/NavBar'
 function App() {
   const isAuthenticated=useSelector((state:RootState)=>state.auth.isAuthenticated)
   return (
