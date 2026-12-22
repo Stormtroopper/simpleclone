@@ -23,7 +23,7 @@ class Restaurant(Document):
     is_active: bool = True
 
     class Settings:
-        name = "restaurants"
+        name = "Restaurant"
         # MongoDB has no time-of-day type, so store it as text
         bson_encoders = {time: lambda t: t.isoformat()}
         indexes = [
