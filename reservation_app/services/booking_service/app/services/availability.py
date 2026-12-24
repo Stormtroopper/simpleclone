@@ -7,9 +7,9 @@ from app.core.config import settings
 from app.models.reservations import Reservation
 
 
-async def _fetch(client: httpx.AsyncClient, url: str, missing: str, **params):
+async def _fetch(client: httpx.AsyncClient, url: str, missing: str, headers: dict | None = None, **params):
     try:
-        response = await client.get(url, params=params)
+        response = await client.get(url, params=params, headers=headers)
     except httpx.RequestError:
         raise HTTPException(status_code=503, detail="A required service is unavailable")
     if response.status_code == 404:
@@ -19,7 +19,7 @@ async def _fetch(client: httpx.AsyncClient, url: str, missing: str, **params):
     return response.json()
 
 
-async def check_bookable(reservation: Reservation):
+async def check_bookable(reservation: Reservation, token: str):
     when = reservation.reservation_time
     if when.tzinfo:
         when = when.astimezone(timezone.utc).replace(tzinfo=None)
@@ -30,7 +30,7 @@ async def check_bookable(reservation: Reservation):
     restaurants = settings.restaurant_service_url
     async with httpx.AsyncClient(timeout=5) as client:
         await _fetch(client, f"{restaurants}/restaurants/{reservation.restaurant_id}", "Restaurant not available")
-        await _fetch(client, f"{settings.user_service_url}/users/{reservation.user_id}", "User not found")
+        await _fetch(client, f"{settings.user_service_url}/users/{reservation.user_id}", "User not found",  headers={"Authorization": f"Bearer {token}"})
         if reservation.table_ids:
             tables = await _fetch(client, f"{restaurants}/tables/", "Table not found",
                                   restaurant_id=str(reservation.restaurant_id), limit=1000)

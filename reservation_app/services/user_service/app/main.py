@@ -14,6 +14,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="User Service", lifespan=lifespan)
 app.include_router(user.router)
+app.include_router(user.auth_router)  # new: adds POST /auth/login
 
 
 @app.get("/health")

@@ -76,6 +76,11 @@ export const Register = ({ isAuthenticated }: RegisterProps) => {
           token: id,
         }),
       );
+        const session = await api<Parameters<typeof loginSuccess>[0]>("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email: values.email, password: values.password }),
+      });
+      dispatch(loginSuccess(session));
     } catch (err) {
       setError("root.server", {
         message: err instanceof Error ? err.message : "Registration failed",
@@ -113,7 +118,7 @@ export const Register = ({ isAuthenticated }: RegisterProps) => {
             {...register("email", {
               required: "Email is required",
               pattern: {
-                value: /^\S+@\S+\.\S+$/,
+                value: /^\S@\S\.\S$/,
                 message: "Enter a valid email address",
               },
             })}
@@ -125,7 +130,7 @@ export const Register = ({ isAuthenticated }: RegisterProps) => {
             error={errors.phoneNo?.message}
             {...register("phoneNo", {
               pattern: {
-                value: /^[+\d][\d\s-]{6,}$/,
+                value: /^[\d][\d\s-]{6,}$/,
                 message: "Enter a valid phone number",
               },
             })}

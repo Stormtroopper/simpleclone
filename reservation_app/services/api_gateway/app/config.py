@@ -9,6 +9,7 @@ FEATURES = os.getenv("FEATURE_SERVICE_URL", "http://localhost:8005")
 # first path segment -> service that owns it
 ROUTES = {
     "users": USERS,
+    "auth":USERS,
     "restaurants": RESTAURANTS,
     "tables": RESTAURANTS,
     "reservations": BOOKINGS,

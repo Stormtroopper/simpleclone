@@ -38,6 +38,7 @@ services:
       context: .
       dockerfile: user_service/Dockerfile
     environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017}
       DATABASE_NAME: users_db
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -49,6 +50,7 @@ services:
       context: .
       dockerfile: restaurant_service/Dockerfile
     environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017}
       DATABASE_NAME: reservation_app
     depends_on:
@@ -58,6 +60,7 @@ services:
       context: .
       dockerfile: booking_service/Dockerfile
     environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       MONGODB_URL: ${MONGODB_URL:-mongodb://mongodb:27017}
       DATABASE_NAME: bookings_db
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092

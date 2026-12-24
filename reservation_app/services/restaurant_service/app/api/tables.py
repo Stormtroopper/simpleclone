@@ -1,15 +1,16 @@
 from typing import List
 
 from beanie import PydanticObjectId
-from fastapi import APIRouter
+from fastapi import APIRouter,Depends
 
 from app.api.restaurants import active_restaurant
 from app.models.table import Table
+from shared.auth import require_admin
 
 router = APIRouter(prefix="/tables", tags=["Tables"])
 
 
-@router.post("/", response_model=Table)
+@router.post("/", response_model=Table,dependencies=[Depends(require_admin)])
 async def enter_table(table: Table):
     await active_restaurant(table.restaurant_id)
     await table.insert()
