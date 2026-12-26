@@ -37,3 +37,6 @@ export interface RegisterFormValues {
   password: string;
   confirmPassword: string;
 }
+export interface HomeProps {
+  isAuthenticated: boolean
+}
