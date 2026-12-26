@@ -1,10 +1,7 @@
-import type { ReactNode } from 'react'
 import {Navigate,useLocation} from 'react-router-dom'
+import type { ProtectedRouteProps } from '../../types/types'
 
-interface ProtectedRouteProps {
-    children: ReactNode
-    isAuthenticated: boolean
-}
+
 export const ProtectedRoute=({children,isAuthenticated}:ProtectedRouteProps)=>{
 const location=useLocation()
 if(isAuthenticated){

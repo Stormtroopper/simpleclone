@@ -4,8 +4,10 @@ export const broadcastLogout = () => {
 }
 export const listenToLogout = (callback: () => void) => {
     channel.onmessage=(event) => {
-        if (event?.data?.type === 'logout') {
-            callback();
-        }
+    if (event?.data?.type === 'logout') {
+      callback();
     }
+  }
+  // lets an effect stop listening
+  return () => { channel.onmessage = null; }
 }
